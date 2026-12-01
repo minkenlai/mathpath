@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Path — Coffee Shop, Day 1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fdf6ec; color: #33302a; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  .sub { color: #7a6a55; margin: 0 0 20px; }
+  .progress { display: flex; gap: 8px; margin: 0 0 20px; }
+  .dot { flex: 1; height: 10px; border-radius: 6px; background: #e8dcc8; }
+  .dot.done { background: #5da271; }
+  .card { background: #fff; border: 1px solid #eadfcd; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(90, 70, 40, 0.06); }
+  .card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .card p { margin: 0 0 14px; line-height: 1.5; }
+  .job-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .job { flex: 1 1 140px; border: 2px solid #d9c9a8; background: #fffaf0; border-radius: 14px; padding: 14px 10px; font-size: 1rem; cursor: pointer; text-align: center; }
+  .job small { display: block; color: #7a6a55; margin-top: 4px; font-size: 0.85rem; }
+  .job:hover:not(:disabled) { border-color: #b98a2f; }
+  .job:disabled { opacity: 0.55; cursor: default; }
+  .job.done { border-color: #5da271; background: #eef7f0; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ans { border: 2px solid #d9c9a8; background: #fff; border-radius: 12px; padding: 14px 10px; font-size: 1.05rem; cursor: pointer; }
+  .ans:hover:not(:disabled) { border-color: #b98a2f; }
+  .ans:disabled { cursor: default; }
+  .ans.correct { border-color: #5da271; background: #eef7f0; }
+  .ans.wrong { border-color: #d98a8a; background: #fdf0f0; }
+  .feedback { margin-top: 14px; font-weight: 600; min-height: 1.4em; }
+  .feedback.good { color: #3f7d53; }
+  .feedback.try { color: #a05a2c; }
+  .order { background: #fffaf0; border: 1px dashed #d9c9a8; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; line-height: 1.6; }
+  .order b { float: right; }
+  .hidden { display: none; }
+  .big { font-size: 1.3rem; text-align: center; }
+  .center { text-align: center; }
+  button.primary { display: block; margin: 8px auto 0; background: #b98a2f; color: #fff; border: none; border-radius: 12px; padding: 12px 28px; font-size: 1.05rem; cursor: pointer; }
+  button.primary:hover { background: #a1761f; }
+  .foot { text-align: center; color: #9a8a73; font-size: 0.85rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>☕ Math Path — Coffee Shop</h1>
+  <p class="sub">Day 1 · Pick a job, solve its problem, earn your star. Three jobs, about 5 minutes.</p>
+  <div class="progress">
+    <div class="dot" id="dot-cashier"></div>
+    <div class="dot" id="dot-barista"></div>
+    <div class="dot" id="dot-supplier"></div>
+  </div>
+
+  <!-- Job picker -->
+  <div class="card" id="picker">
+    <h2>Choose your job for the day</h2>
+    <p>Each job has one math problem. Finish all three to complete Day 1.</p>
+    <div class="job-row">
+      <button class="job" id="job-cashier" onclick="startJob('cashier')">🧾 Cashier<small>make change</small></button>
+      <button class="job" id="job-barista" onclick="startJob('barista')">🥛 Barista<small>mix ratios</small></button>
+      <button class="job" id="job-supplier" onclick="startJob('supplier')">📦 Supplier<small>work out quantities</small></button>
+    </div>
+  </div>
+
+  <!-- Cashier -->
+  <div class="card hidden" id="card-cashier">
+    <h2>🧾 Cashier — make change</h2>
+    <p>A customer orders:</p>
+    <div class="order">
+      Latte <b>$4.50</b><br>
+      Croissant <b>$3.25</b><br>
+      Muffin <b>$6.00</b><br>
+      Total <b>$13.75</b>
+    </div>
+    <p>They hand you <b>$20.00</b>. How much change do you give back?</p>
+    <div class="answers" id="ans-cashier">
+      <button class="ans" onclick="answer('cashier', this, false)">$7.25</button>
+      <button class="ans" onclick="answer('cashier', this, true)">$6.25</button>
+      <button class="ans" onclick="answer('cashier', this, false)">$5.25</button>
+      <button class="ans" onclick="answer('cashier', this, false)">$6.75</button>
+    </div>
+    <div class="feedback" id="fb-cashier"></div>
+  </div>
+
+  <!-- Barista -->
+  <div class="card hidden" id="card-barista">
+    <h2>🥛 Barista — mix ratios</h2>
+    <p>The house recipe is <b>2 parts coffee to 1 part milk</b>.</p>
+    <p>A customer wants their drink <b>twice as big</b>. How much of each do you use?</p>
+    <div class="answers" id="ans-barista">
+      <button class="ans" onclick="answer('barista', this, false)">2 coffee + 2 milk</button>
+      <button class="ans" onclick="answer('barista', this, true)">4 coffee + 2 milk</button>
+      <button class="ans" onclick="answer('barista', this, false)">4 coffee + 1 milk</button>
+      <button class="ans" onclick="answer('barista', this, false)">3 coffee + 2 milk</button>
+    </div>
+    <div class="feedback" id="fb-barista"></div>
+  </div>
+
+  <!-- Supplier -->
+  <div class="card hidden" id="card-supplier">
+    <h2>📦 Supplier — work out quantities</h2>
+    <p>One whipped-cream can makes <b>10 servings</b>.</p>
+    <p>There are <b>30 people</b> in line, and everyone wants whipped cream. How many cans do you open?</p>
+    <div class="answers" id="ans-supplier">
+      <button class="ans" onclick="answer('supplier', this, false)">2 cans</button>
+      <button class="ans" onclick="answer('supplier', this, false)">4 cans</button>
+      <button class="ans" onclick="answer('supplier', this, true)">3 cans</button>
+      <button class="ans" onclick="answer('supplier', this, false)">30 cans</button>
+    </div>
+    <div class="feedback" id="fb-supplier"></div>
+  </div>
+
+  <!-- Done -->
+  <div class="card hidden center" id="done">
+    <p class="big">🎉 Day 1 complete!</p>
+    <p>You ran the whole shop — register, drinks, and supplies. Three stars, one day.</p>
+    <button class="primary" onclick="resetDay()">Play Day 1 again</button>
+  </div>
+
+  <p class="foot">Made for Kamila's Math Path game · Coffee Shop is the first world</p>
+</div>
+
+<script>
+  const done = { cashier: false, barista: false, supplier: false };
+  const praise = {
+    cashier: "Exactly — $20.00 − $13.75 = $6.25. The customer is happy! ⭐",
+    barista: "Right — double the recipe means double everything: 4 + 2. ⭐",
+    supplier: "Right — 30 ÷ 10 = 3 cans. Nobody goes without whipped cream! ⭐"
+  };
+
+  function startJob(job) {
+    document.getElementById('picker').classList.add('hidden');
+    document.getElementById('card-' + job).classList.remove('hidden');
+  }
+
+  function answer(job, btn, correct) {
+    const fb = document.getElementById('fb-' + job);
+    if (correct) {
+      btn.classList.add('correct');
+      fb.textContent = praise[job];
+      fb.className = 'feedback good';
+      document.querySelectorAll('#ans-' + job + ' .ans').forEach(b => b.disabled = true);
+      done[job] = true;
+      document.getElementById('dot-' + job).classList.add('done');
+      document.getElementById('job-' + job).classList.add('done');
+      document.getElementById('job-' + job).disabled = true;
+      setTimeout(() => {
+        document.getElementById('card-' + job).classList.add('hidden');
+        if (done.cashier && done.barista && done.supplier) {
+          document.getElementById('done').classList.remove('hidden');
+        } else {
+          document.getElementById('picker').classList.remove('hidden');
+        }
+      }, 1400);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      fb.textContent = "Not quite — check the numbers and try again.";
+      fb.className = 'feedback try';
+    }
+  }
+
+  function resetDay() {
+    for (const job of ['cashier', 'barista', 'supplier']) {
+      done[job] = false;
+      document.getElementById('dot-' + job).classList.remove('done');
+      const jb = document.getElementById('job-' + job);
+      jb.classList.remove('done');
+      jb.disabled = false;
+      document.getElementById('fb-' + job).textContent = '';
+      document.getElementById('fb-' + job).className = 'feedback';
+      document.querySelectorAll('#ans-' + job + ' .ans').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'wrong');
+      });
+      document.getElementById('card-' + job).classList.add('hidden');
+    }
+    document.getElementById('done').classList.add('hidden');
+    document.getElementById('picker').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
